@@ -1,0 +1,22 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 校验技能格式与红线
+        run: node scripts/check-skills.mjs
+      - name: 自检安装脚本（复制到临时目录）
+        run: |
+          mkdir -p /tmp/target
+          node scripts/install-skills.mjs /tmp/target
+          test -f /tmp/target/.dsh/skills/grilling/SKILL.md
