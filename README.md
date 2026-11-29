@@ -19,9 +19,46 @@
 
 ## 安装
 
-### 方式一：装进某个项目（推荐）
+三种方式，按省事程度排。
 
-DSH 会自动发现项目根下的 `.dsh/skills/<name>/SKILL.md`：
+### 方式一：把安装交给 agent（推荐）
+
+把下面整段粘到 agent 会话的第一条消息里即可，它会直接把 8 个技能装成项目技能。
+
+```text
+任务：把 tokenworks-skills 仓库里的 8 个 DeepSeek Harness 技能，安装到当前项目。
+
+【来源】
+仓库地址：https://github.com/wenkai-zhao/tokenworks-skills
+优先用 git clone；没有 git 或访问不了远端时，改用 browser 工具逐个读取：
+https://raw.githubusercontent.com/wenkai-zhao/tokenworks-skills/main/skills/<name>/SKILL.md
+
+要装的 8 个技能（一个都不能少）：
+writing-for-agents, grilling, wait-what, tdd, diagnosing-bugs, code-review, to-spec, to-tickets
+
+【写到哪】
+<项目根>/.dsh/skills/<name>/SKILL.md
+DSH 会自动发现项目技能，不需要任何界面操作。每个技能目前都只有一个 SKILL.md，所以每个目录只写这一个文件。
+不要写 $DSH_HOME，不要改应用安装目录，不要动 .dsh/skills 以外的配置。
+
+【逐个校验】
+每写完一个就校验：frontmatter 只有 name 和 description 两个键；name 与目录名完全一致；正文非空。
+任何一个不合格就停下来报告，不要"先装着以后再说"。
+
+【完成后的报告】
+列一张表：技能名 / 文件路径 / 字节数，然后告诉我"重开会话或重新加载后生效"。
+
+【如果我想装成个人技能（所有项目共用）】
+这种情况下你没法替我做——侧边栏「技能」→ 导入，每次只能选一个技能文件夹。
+请把 8 个目录先落到本机（例如 clone 到某个位置），然后把这 8 条绝对路径逐行列给我，我自己去点。
+
+【不要做】
+- 不要修改技能正文或 description（想改先问我）
+- 不要创建叫 grill-me 的技能
+- 不要说"已生效"却没有实际确认 SKILL.md 存在于目标路径
+```
+
+### 方式二：自己跑安装脚本
 
 ```powershell
 node scripts/install-skills.mjs <项目路径>
@@ -29,9 +66,19 @@ node scripts/install-skills.mjs <项目路径>
 
 不带参数时，装到本仓库自己的 `.dsh/skills/`（该目录不入库，`.gitignore` 已排除）。
 
-### 方式二：装成个人技能
+### 方式三：装成个人技能（所有项目共用）
 
-在应用里打开 **设置 → 插件 → 技能 → 导入**，选择 `skills/<技能名>` 目录。一次导入一个技能。
+侧边栏 **「技能」→ 导入**，选择 `skills/<技能名>` 目录。一次只能选一个技能文件夹，8 个技能需要选 8 次。
+
+### 项目技能还是个人技能
+
+| | 项目技能（方式一、二） | 个人技能（方式三） |
+|---|---|---|
+| 生效范围 | 只在当前项目 | 所有项目 |
+| 目录 | `<项目>/.dsh/skills/` | 由 GUI 导入，存到应用自己的技能库 |
+| 能否自动安装 | 可以，agent 能全自动完成 | 不行，必须逐个选文件夹 |
+| 升级方式 | 重跑安装脚本或重新复制 | 删掉旧的再导入新的 |
+| 适合 | 手上正在推进的项目 | 想长期带着的通用技能 |
 
 ## 校验
 
